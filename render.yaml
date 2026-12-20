@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: fluxa-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-prod.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fluxa-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: fluxa-redis
+          property: connectionString
+      - key: ENVIRONMENT
+        value: production
+      - key: TOKEN_SECRET
+        generateValue: true
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: ALLOW_PRIVATE_URLS
+        value: "false"
+      - key: REQUIRE_HTTPS
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: STORAGE_DIR
+        value: /opt/render/project/src/storage
+      - key: MAX_FILE_SIZE_MB
+        value: "500"
+      - key: STORAGE_LIMIT_MB
+        value: "2048"
+
+databases:
+  - name: fluxa-db
+    plan: free
+    databaseName: fluxa
+    user: fluxa
+
+  - name: fluxa-redis
+    plan: free
