@@ -1,12 +1,15 @@
 services:
+services:
   - type: web
     name: fluxa-backend
     runtime: python
     plan: free
-    buildCommand: |
-      apt-get update && apt-get install -y ffmpeg
-      pip install -r requirements-prod.txt
+    buildCommand: pip install -r requirements-prod.txt
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    disk:
+      name: fluxa-storage
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -31,7 +34,7 @@ services:
       - key: LOG_LEVEL
         value: INFO
       - key: STORAGE_DIR
-        value: /opt/render/project/src/storage
+        value: /var/data/storage
       - key: MAX_FILE_SIZE_MB
         value: "500"
       - key: STORAGE_LIMIT_MB
