@@ -11,10 +11,7 @@ services:
           name: fluxa-db
           property: connectionString
       - key: REDIS_URL
-        fromService:
-          type: redis
-          name: fluxa-redis
-          property: connectionString
+        value: ""
       - key: ENVIRONMENT
         value: production
       - key: TOKEN_SECRET
@@ -39,6 +36,3 @@ databases:
     plan: free
     databaseName: fluxa
     user: fluxa
-
-  - name: fluxa-redis
-    plan: free
